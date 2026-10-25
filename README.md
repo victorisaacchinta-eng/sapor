@@ -8,12 +8,12 @@
   <a href="https://qloo.devpost.com/"><img alt="Qloo Agentic Hackathon" src="https://img.shields.io/badge/QLOO-Agentic_Hackathon_2026-2c4bc4?style=for-the-badge&labelColor=17130f"></a>
 </p>
 <p align="center">
-  <img alt="Qloo Taste AI" src="https://img.shields.io/badge/Qloo-Taste_AI-e2452b?style=flat-square">
-  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-17130f?style=flat-square&logo=nextdotjs">
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-2c4bc4?style=flat-square&logo=typescript&logoColor=white">
-  <img alt="Groq" src="https://img.shields.io/badge/Groq-gpt--oss--120b-f4b42a?style=flat-square">
-  <img alt="Unsplash" src="https://img.shields.io/badge/Unsplash-real_food_photos-1e6b4f?style=flat-square&logo=unsplash">
-  <img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-f2a69b?style=flat-square">
+  <a href="https://www.qloo.com/"><img alt="Qloo Taste AI" src="https://img.shields.io/badge/Qloo-Taste_AI-e2452b?style=flat-square"></a>
+  <a href="https://nextjs.org/"><img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-17130f?style=flat-square&logo=nextdotjs"></a>
+  <a href="https://www.typescriptlang.org/"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-2c4bc4?style=flat-square&logo=typescript&logoColor=white"></a>
+  <a href="https://console.groq.com/docs/model/openai/gpt-oss-120b"><img alt="Groq" src="https://img.shields.io/badge/Groq-gpt--oss--120b-f4b42a?style=flat-square"></a>
+  <a href="https://unsplash.com/"><img alt="Unsplash" src="https://img.shields.io/badge/Unsplash-real_food_photos-1e6b4f?style=flat-square&logo=unsplash"></a>
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-f2a69b?style=flat-square"></a>
 </p>
 
 <p align="center"><b>
