@@ -24,6 +24,7 @@ type Love = {
   uid: string;
   text: string;
   status: "pending" | "resolved" | "ambiguous" | "not_found" | "error";
+  note?: string; // the server's own words when today's lookups are used up
   chosen?: Candidate;
   options?: Candidate[];
 };
@@ -209,6 +210,10 @@ export default function Sapor() {
           body: JSON.stringify({ loves: items.map((i) => i.text) }),
         });
         const data = (await res.json()) as { results?: Resolution[]; error?: string };
+        if (res.status === 429 && data.error) {
+          for (const it of items) updateLove(it.seatId, it.loveId, (l) => ({ ...l, status: "error", note: data.error }));
+          return;
+        }
         if (!res.ok || !data.results) throw new Error(data.error ?? "lookup failed");
         const byInput = new Map(data.results.map((r) => [r.input, r]));
         for (const it of items) {
@@ -766,7 +771,7 @@ function SeatCard({
               <span className={s.loveText}>
                 <span className={s.loveName}>{l.text}</span>
                 <span className={s.loveWarn}>
-                  {l.status === "error" ? "Couldn't check this. Remove it and try again." : "Qloo doesn't know this one. Try the full title."}
+                  {l.status === "error" ? (l.note ?? "Couldn't check this. Remove it and try again.") : "Qloo doesn't know this one. Try the full title."}
                 </span>
               </span>
             )}

@@ -1,4 +1,5 @@
 import "server-only";
+import { notice } from "./alert.ts";
 
 /**
  * Thin, server-only client for the Qloo hackathon API.
@@ -15,6 +16,7 @@ const TIMEOUT_MS = 20_000;
 const CACHE_TTL_MS = 1000 * 60 * 60 * 6; // 6 hours
 const CACHE_MAX = 800;
 
+/** The message is written for the visitor. Status and path go to the log; the query holds what people typed and does not. */
 export class QlooError extends Error {
   constructor(
     message: string,
@@ -65,7 +67,7 @@ export async function qlooGet<T>(
   log?: QlooRequestLog[],
 ): Promise<T> {
   const key = process.env.QLOO_API_KEY;
-  if (!key) throw new QlooError("QLOO_API_KEY is not set on the server.", "config");
+  if (!key) throw new QlooError("Sapor is not connected to Qloo yet.", "config");
 
   const clean: Record<string, string> = {};
   for (const [k, v] of Object.entries(params)) {
@@ -95,7 +97,8 @@ export async function qlooGet<T>(
       });
       clearTimeout(timer);
       if (res.status === 401 || res.status === 403) {
-        throw new QlooError("Qloo rejected the credential.", "auth", res.status);
+        await notice(`Qloo refused the key (${res.status})`);
+        throw new QlooError("Sapor can't reach Qloo right now.", "auth", res.status);
       }
       if (res.status === 429) {
         lastErr = new QlooError("Qloo rate limit reached. Try again in a minute.", "rate_limit", 429);
@@ -103,13 +106,14 @@ export async function qlooGet<T>(
         continue;
       }
       if (res.status >= 500) {
-        lastErr = new QlooError(`Qloo upstream error ${res.status}.`, "upstream", res.status);
+        console.error(JSON.stringify({ evt: "qloo", path, status: res.status }));
+        lastErr = new QlooError("Qloo is not answering right now. Try again in a minute.", "upstream", res.status);
         await sleep(600);
         continue;
       }
       if (!res.ok) {
-        const body = await res.text().catch(() => "");
-        throw new QlooError(`Qloo returned ${res.status}: ${body.slice(0, 200)}`, "bad_request", res.status);
+        console.error(JSON.stringify({ evt: "qloo", path, status: res.status }));
+        throw new QlooError("Qloo could not use this request. Try other names or another city.", "bad_request", res.status);
       }
       const json = (await res.json()) as T;
       cacheSet(cacheKey, json);
@@ -126,7 +130,8 @@ export async function qlooGet<T>(
     }
   }
   if (lastErr instanceof QlooError) throw lastErr;
-  throw new QlooError(`Could not reach Qloo: ${(lastErr as Error)?.message ?? "unknown"}`, "upstream");
+  console.error(JSON.stringify({ evt: "qloo", path, error: (lastErr as Error)?.name }));
+  throw new QlooError("Could not reach Qloo. Try again in a minute.", "upstream");
 }
 
 /* ------------------------------------------------------------------ */

@@ -1,5 +1,6 @@
 import { findDishPhoto } from "@/lib/photos";
 import { isStr, rateLimited } from "@/lib/guard";
+import { usedUp } from "@/lib/daily";
 
 export const maxDuration = 20;
 
@@ -9,6 +10,9 @@ export async function GET(req: Request) {
   }
   const d = new URL(req.url).searchParams.get("d") ?? "";
   if (!isStr(d, 90)) return new Response(JSON.stringify({ photo: null }), { status: 400, headers: { "Content-Type": "application/json" } });
+  if (await usedUp(req, "photo")) {
+    return new Response(JSON.stringify({ photo: null }), { status: 429, headers: { "Content-Type": "application/json" } });
+  }
   const photo = await findDishPhoto(d);
   return new Response(JSON.stringify({ photo }), {
     headers: {

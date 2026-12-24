@@ -2,6 +2,8 @@ import { plan, FriendIn, Occasion, PlanResult } from "@/lib/agent";
 import { narrate } from "@/lib/llm";
 import { QlooError } from "@/lib/qloo";
 import { isStr, json, rateLimited } from "@/lib/guard";
+import { crash } from "@/lib/alert";
+import { usedUp } from "@/lib/daily";
 
 export const maxDuration = 60;
 
@@ -34,6 +36,8 @@ export async function POST(req: Request) {
   if (rateLimited(req, "plan", 12, 60_000)) return json({ error: "Slow down a little and try again in a minute." }, 429);
   const parsed = validate(await req.json().catch(() => null));
   if (typeof parsed === "string") return json({ error: parsed }, 400);
+  const over = await usedUp(req, "plan");
+  if (over) return json({ error: over }, 429);
 
   const enc = new TextEncoder();
   const stream = new ReadableStream({
@@ -84,8 +88,9 @@ export async function POST(req: Request) {
         }
         send({ type: "end" });
       } catch (err) {
-        const e = err as QlooError;
-        send({ type: "error", message: e.message ?? "Something went wrong.", kind: e.kind ?? "upstream" });
+        const known = err instanceof QlooError ? err : undefined;
+        if (!known) await crash(err, "/api/plan");
+        send({ type: "error", message: known?.message ?? "Something went wrong on our side. Try again in a minute.", kind: known?.kind ?? "upstream" });
       } finally {
         controller.close();
       }

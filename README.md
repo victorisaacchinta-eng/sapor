@@ -180,7 +180,7 @@ Without a language key, Sapor still parses "Name: thing, thing" input with simpl
 npm test       # ranking, dishes and price parsing, no keys needed
 ```
 
-22 unit tests cover the fairness counterexample and maximin baseline, the live ranking regression, vegetarian and alcohol rules on real menu names, shared dishes, and open-ended prices.
+28 unit tests cover the fairness counterexample and maximin baseline, the live ranking regression, vegetarian and alcohol rules on real menu names, shared dishes, open-ended prices and the daily limits. They run on every push.
 
 <details>
 <summary><b>Project layout</b></summary>
@@ -201,6 +201,12 @@ tests/                         node:test suites (npm test)
 ```
 
 </details>
+
+## 🔒 Safety
+
+- Plans, name lookups, message reading and photos have a limit per person each minute, and a daily limit per person and for everyone, counted in Postgres. When a day is used up Sapor says when it starts again.
+- The planner gets letters instead of people's names. Network addresses are kept only as a keyed hash and deleted after a week.
+- When something fails, the page shows a short text and the details stay in the server log, without what was typed.
 
 ## ⚠️ Known limitations
 
